@@ -1,0 +1,19 @@
+dataset:
+  name: figshare-ce-mri
+  raw_dir: data/raw
+  manifest_path: data/processed/manifest.csv
+  splits_dir: data/splits
+  extensions:
+    - .mat
+  # Expected Figshare source encoding; validate against the downloaded files.
+  source_label_map:
+    1: meningioma
+    2: glioma
+    3: pituitary
+
+split:
+  seed: 42
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  stratify_by_patient_class: true

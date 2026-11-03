@@ -7,6 +7,7 @@ __pycache__/
 
 # Virtual environments
 .venv/
+.venv-*/
 venv/
 env/
 ENV/
@@ -39,13 +40,23 @@ credentials.json
 .notebook_cache/
 
 # Machine learning datasets
-data/
+data/*
+!data/
+!data/raw/
+!data/processed/
+!data/splits/
+data/raw/*
+data/processed/*
+data/splits/*
 datasets/
 raw_data/
 processed_data/
 
 # Preserve documentation placeholders
 !data/.gitkeep
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/splits/.gitkeep
 !datasets/.gitkeep
 
 
@@ -53,6 +64,9 @@ processed_data/
 models/*
 !models/.gitkeep
 *.keras
+*.pt
+*.pth
+*.safetensors
 *.h5
 *.hdf5
 *.pb
@@ -77,6 +91,7 @@ wandb/
 
 # Python test and lint caches
 .pytest_cache/
+.pytest-tmp/
 .ruff_cache/
 .mypy_cache/
 .coverage

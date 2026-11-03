@@ -1,26 +1,16 @@
 
-name: Docker Build
+name: Docker Build (deferred)
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  deferred:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Build application image
-        run: docker build -t brain-tumor-api:test .
-
-      - name: Verify image
-        run: docker image inspect brain-tumor-api:test
+      - name: Report deferred scope
+        run: echo "Docker packaging is deferred until the Phase 2 application exists."

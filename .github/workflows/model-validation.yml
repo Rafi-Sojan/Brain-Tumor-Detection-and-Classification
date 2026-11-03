@@ -1,39 +1,16 @@
 
-name: Model Validation
+name: Model Validation (deferred)
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "src/**"
-      - "configs/**"
-      - "tests/**"
-      - "models/**"
-      - "requirements.txt"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  deferred:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
-
-      - name: Validate dataset and model utilities
-        run: |
-          pytest -q tests
+      - name: Report deferred scope
+        run: echo "Model validation is deferred until the Phase 1 model implementation exists."

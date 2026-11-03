@@ -1,0 +1,9 @@
+project:
+  name: brain-tumor-detection-and-classification
+  framework: pytorch
+  clinical_use: false
+
+configs:
+  data: configs/data.yaml
+  training: configs/training.yaml
+  classes: configs/classes.json
