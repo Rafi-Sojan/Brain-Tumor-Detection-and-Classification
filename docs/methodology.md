@@ -28,4 +28,4 @@ Grad-CAM is an explanation aid, not proof of tumor localization or clinical reli
 
 ## Evidence status
 
-The real baseline was executed on the verified release: 3,064 images from 233 patients were split without patient or exact-hash overlap, a 10-epoch CUDA training run produced a checkpoint, test accuracy was 0.8058 with macro-F1 0.7931, and eight Grad-CAM overlays were generated. Full evidence is recorded in `docs/phase1_results.md`.
+The real baseline was executed on the verified release: 3,064 images from 233 patients were split without patient or exact-hash overlap, a 10-epoch CUDA training run produced a checkpoint, the latest notebook run achieved test accuracy 0.8017 with macro-F1 0.7898, and eight Grad-CAM overlays were generated. Full evidence is recorded in `docs/phase1_results.md` and the executable notebook `notebooks/milestones_a_to_d_reproducibility.ipynb`.

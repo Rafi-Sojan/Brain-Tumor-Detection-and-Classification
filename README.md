@@ -4,7 +4,9 @@ An academic research prototype for three-class brain-tumor classification from c
 
 ## Current status
 
-Phase 1 implementation and the real-data baseline are complete through Milestone D. The verified run produced a patient-disjoint test accuracy of 0.8058 and macro-F1 of 0.7931. See [the Phase 1 results](docs/phase1_results.md) for the executed commands, audit, metrics, and artifact locations.
+Phase 1 implementation and the real-data baseline are complete through Milestone D. The latest executed notebook run produced a patient-disjoint test accuracy of 0.8017 and macro-F1 of 0.7898. See [the Phase 1 results](docs/phase1_results.md) for the executed commands, audit, metrics, and artifact locations.
+
+The end-to-end reproducibility notebook is [notebooks/milestones_a_to_d_reproducibility.ipynb](notebooks/milestones_a_to_d_reproducibility.ipynb). It documents and verifies Milestones A–D using the downloaded dataset, saved split manifests, the real checkpoint, evaluation outputs, and Grad-CAM overlays.
 
 ## Setup
 

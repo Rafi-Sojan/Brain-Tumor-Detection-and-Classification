@@ -9,5 +9,6 @@ This folder is the durable context for the Brain Tumor Detection and Classificat
 - [PYTORCH_ADAPTATION_PLAN.md](PYTORCH_ADAPTATION_PLAN.md) — translation of the original TensorFlow/Keras plan to PyTorch for local Windows training.
 - [DECISIONS.md](DECISIONS.md) — decision log and rationale.
 - [STATUS.md](STATUS.md) — current implementation status, verification evidence, blockers, and next steps.
+- [../notebooks/milestones_a_to_d_reproducibility.ipynb](../notebooks/milestones_a_to_d_reproducibility.ipynb) — executed end-to-end notebook for Milestones A–D.
 
 The original user-provided planning document was reviewed and incorporated here. Its instructions are project documentation; they should be followed when implementing future milestones, but they do not authorize automatic dataset downloads, long training runs, deployment, or external communication.

@@ -13,6 +13,7 @@
 - EfficientNet-B0 model, checkpointed training, evaluation metrics, confusion-matrix plotting, and Grad-CAM utilities executed on real data.
 - Real checkpoint saved to `models/best.pt`.
 - Real training history/curves, test metrics/predictions/confusion matrix, and eight Grad-CAM overlays saved under `results/`.
+- End-to-end notebook `notebooks/milestones_a_to_d_reproducibility.ipynb` executed successfully through Milestone D.
 - Formal function docstrings and project documentation completed.
 - Local verification passed: 20 tests, Ruff, and compileall.
 
@@ -21,10 +22,12 @@
 - Dataset: 3,064 images from 233 patients; class counts are glioma 1,426, meningioma 708, pituitary 930.
 - Split: train 2,134 / validation 451 / test 479 images; patient counts 163 / 35 / 35.
 - Training: 10 epochs, ImageNet-pretrained EfficientNet-B0, frozen backbone, batch size 16, CUDA.
-- Held-out test accuracy: 0.8058.
-- Held-out macro-F1: 0.7931.
+- Held-out test accuracy: 0.8017.
+- Held-out macro-F1: 0.7898.
 
 The complete tables and commands are in `docs/phase1_results.md`.
+
+The notebook rerun used the same seed, splits, model configuration, and CUDA device as the earlier baseline. GPU training can still show small run-to-run variation; the checkpoint and `results/` artifacts currently on disk correspond to the notebook rerun.
 
 ## Deferred scope
 
