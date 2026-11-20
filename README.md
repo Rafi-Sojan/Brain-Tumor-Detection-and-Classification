@@ -68,6 +68,34 @@ python -m src.explainability.gradcam --data-dir data/raw/extracted --test-manife
 
 The executed real-data artifacts are ignored by Git and remain local: `models/best.pt`, `results/training/`, `results/evaluation/`, and `results/gradcam/`.
 
+## Phase 2 local inference
+
+The FastAPI research service loads `models/best.pt` lazily, accepts PNG/JPEG/TIFF-compatible image uploads, returns class probabilities, and can return a Grad-CAM overlay. It exposes `/healthz`, `/readyz`, `/metrics`, and `/predict`, plus a browser page at `/`.
+
+Run it locally from the project root:
+
+```powershell
+python -m uvicorn app.app:app --host 127.0.0.1 --port 8000
+```
+
+For container use, keep the ignored checkpoint outside the image and mount it read-only:
+
+```powershell
+docker compose up --build
+```
+
+The service is research-only and is not a clinical diagnostic system.
+
+## Calibration and robustness validation
+
+Run the local held-out validation report:
+
+```powershell
+python -m src.evaluation.robustness --manifest data/splits/test.csv --data-dir data/raw/extracted --checkpoint models/best.pt --output-dir results/validation --device cuda
+```
+
+The command writes calibration metrics and controlled brightness, contrast, and Gaussian-noise evaluations to `results/validation/validation_report.json`. A genuinely external validation run requires a second labeled dataset represented by the same manifest contract; the repository does not claim external-dataset results without that data.
+
 ## Tests
 
 Tests use synthetic MATLAB fixtures and do not require MRI data or a GPU:

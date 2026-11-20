@@ -1,5 +1,5 @@
 
-name: Docker Build (deferred)
+name: Docker Build
 
 on:
   workflow_dispatch:
@@ -8,9 +8,15 @@ permissions:
   contents: read
 
 jobs:
-  deferred:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Report deferred scope
-        run: echo "Docker packaging is deferred until the Phase 2 application exists."
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag brain-tumor-api:test .
+
+      - name: Inspect image
+        run: docker image inspect brain-tumor-api:test --format '{{.Config.ExposedPorts}}'

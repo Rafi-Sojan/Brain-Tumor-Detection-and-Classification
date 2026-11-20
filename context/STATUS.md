@@ -1,6 +1,6 @@
 # Project Status
 
-**Status date:** 2026-11-04
+**Status date:** 2026-11-21
 
 ## Completed
 
@@ -14,8 +14,11 @@
 - Real checkpoint saved to `models/best.pt`.
 - Real training history/curves, test metrics/predictions/confusion matrix, and eight Grad-CAM overlays saved under `results/`.
 - End-to-end notebook `notebooks/milestones_a_to_d_reproducibility.ipynb` executed successfully through Milestone D.
+- Phase 2 FastAPI inference service, browser upload UI, health/readiness probes, and process-local monitoring counters implemented.
+- Dockerfile, compose configuration, and active Docker/model-validation GitHub workflows added.
+- Local validation tooling added for calibration, controlled corruptions, and future external manifests.
 - Formal function docstrings and project documentation completed.
-- Local verification passed: 20 tests, Ruff, and compileall.
+- Local verification passed: 24 tests and Ruff. The full test run used a workspace-local pytest temp directory because the sandbox cannot enumerate the global temp directory.
 
 ## Real-data evidence
 
@@ -25,6 +28,15 @@
 - Held-out test accuracy: 0.8017.
 - Held-out macro-F1: 0.7898.
 
+## Phase 2 validation evidence
+
+- Expected calibration error: 0.0423.
+- Multiclass Brier score: 0.2537.
+- Negative log likelihood: 0.4304.
+- Brightness-shift accuracy/macro-F1: 0.7683 / 0.7664.
+- Contrast-shift accuracy/macro-F1: 0.7808 / 0.7714.
+- Gaussian-noise accuracy/macro-F1: 0.3841 / 0.3208.
+
 The complete tables and commands are in `docs/phase1_results.md`.
 
 The notebook rerun used the same seed, splits, model configuration, and CUDA device as the earlier baseline. GPU training can still show small run-to-run variation; the checkpoint and `results/` artifacts currently on disk correspond to the notebook rerun.
@@ -32,7 +44,9 @@ The notebook rerun used the same seed, splits, model configuration, and CUDA dev
 ## Deferred scope
 
 - Remote GitHub Actions confirmation remains pending; the local CI-equivalent checks pass.
-- Phase 2 API, UI, Docker packaging, deployment, monitoring, and external validation remain deferred.
+- Remote Docker build confirmation remains pending; Docker is not installed on the development workstation.
+- External-dataset validation remains pending because no second labeled dataset is available or authorized for download.
+- Production deployment, persistent monitoring, authentication, rate limiting, and clinical safety controls remain future work.
 
 ## Reproducibility note
 

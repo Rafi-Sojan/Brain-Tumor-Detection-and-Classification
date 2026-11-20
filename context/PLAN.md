@@ -41,6 +41,8 @@ Do not implement these until Phase 1 is reviewed:
 - Docker packaging, deployment, monitoring, and external validation;
 - an optional fourth `no_tumor` class without a separately designed dataset and protocol.
 
+The user later authorized pursuit through the research-validation target. Local Phase 2 implementation now includes the FastAPI service, browser UI, Docker/compose packaging, health and metrics endpoints, CI smoke workflows, calibration metrics, controlled-corruption checks, and an external-manifest validation interface. Production deployment, remote workflow confirmation, and a real second-dataset validation run remain open.
+
 ## Milestones and acceptance criteria
 
 ### Milestone A — repository audit and setup

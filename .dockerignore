@@ -1,0 +1,12 @@
+data/
+models/
+results/
+.git/
+.venv/
+.venv-win/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+notebooks/
+updated-pptx/
