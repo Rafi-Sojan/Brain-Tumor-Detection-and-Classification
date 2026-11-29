@@ -21,7 +21,7 @@ configs/       Runtime, class, data, and training configuration
 context/       Durable project context and planning documents
 data/          Ignored raw data, processed manifests, and split artifacts
 docs/          Public-facing methodology and results documentation
-models/        Ignored model checkpoints and serialized artifacts
+models/        Trained serving checkpoint is tracked; other model artifacts are ignored
 notebooks/     Exploratory and presentation notebooks
 results/       Ignored metrics, plots, and explainability outputs
 src/data/      MATLAB ingestion, manifests, splitting, and preprocessing

@@ -76,7 +76,7 @@ Generate Grad-CAM overlays explicitly for test examples:
 python -m src.explainability.gradcam --data-dir data/raw/extracted --test-manifest data/splits/test.csv --checkpoint models/best.pt --output-dir results/gradcam --max-examples 8 --device cuda
 ```
 
-The executed real-data artifacts are ignored by Git and remain local: `models/best.pt`, `results/training/`, `results/evaluation/`, and `results/gradcam/`.
+The inference checkpoint `models/best.pt` is tracked so Git and Docker deployments can load the trained model. Raw data and generated result artifacts such as `results/training/`, `results/evaluation/`, and `results/gradcam/` remain Git-ignored.
 
 ## Run local inference
 
@@ -88,7 +88,7 @@ Run it locally from the project root:
 python -m uvicorn app.app:app --host 127.0.0.1 --port 8000
 ```
 
-For container use, keep the ignored checkpoint outside the image and mount it read-only:
+The Docker image includes `models/best.pt`; build from the repository root after the checkpoint is present:
 
 ```powershell
 docker compose up --build

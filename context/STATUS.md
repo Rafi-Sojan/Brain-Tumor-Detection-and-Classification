@@ -50,4 +50,4 @@ The notebook rerun used the same seed, splits, model configuration, and CUDA dev
 
 ## Reproducibility note
 
-The validated workstation environment was standard Windows CPython 3.13.17 with PyTorch 2.14.0+cu130, torchvision 0.29.0+cu130, CUDA runtime 13.0, and an NVIDIA GeForce RTX 4060 Laptop GPU. Raw MRI files, checkpoints, and generated results remain Git-ignored.
+The validated workstation environment was standard Windows CPython 3.13.17 with PyTorch 2.14.0+cu130, torchvision 0.29.0+cu130, CUDA runtime 13.0, and an NVIDIA GeForce RTX 4060 Laptop GPU. Raw MRI files and generated results remain Git-ignored; `models/best.pt` is tracked as the inference checkpoint for deployments.

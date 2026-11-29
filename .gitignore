@@ -74,6 +74,8 @@ models/*
 *.onnx
 *.weights
 *.ckpt
+# Ship the trained inference checkpoint with Git deployments.
+!models/best.pt
 checkpoint
 checkpoints/
 saved_model/

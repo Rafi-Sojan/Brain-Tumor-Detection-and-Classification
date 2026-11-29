@@ -20,6 +20,7 @@ RUN python -m pip install --upgrade pip \
 COPY src ./src
 COPY app ./app
 COPY configs ./configs
+COPY models/best.pt ./models/best.pt
 
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /app/models /app/results \
