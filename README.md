@@ -1,6 +1,6 @@
 # Brain Tumor Detection and Classification
 
-An academic research prototype for three-class brain-tumor classification from contrast-enhanced T1-weighted MRI slices. The current implementation targets PyTorch and EfficientNet-B0; it is not a clinical diagnostic system.
+An academic research prototype for three-class brain-tumor classification from contrast-enhanced T1-weighted MRI slices. The current implementation targets PyTorch and EfficientNet-B0; it is not a clinical diagnostic system
 
 ## Current status
 
