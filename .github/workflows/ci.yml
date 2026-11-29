@@ -34,3 +34,9 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -q
+
+      - name: Check production deployment configuration and inference
+        env:
+          DEVICE: cpu
+          RUN_DEPLOYMENT_SMOKE: "1"
+        run: python -m pytest -q tests/test_deployment.py

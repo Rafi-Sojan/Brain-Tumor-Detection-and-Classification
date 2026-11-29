@@ -13,6 +13,7 @@ import torch.nn.functional as F
 from PIL import Image
 from torch import nn
 
+
 class GradCAM:
     """Compute class-conditional Grad-CAM maps using PyTorch hooks."""
 

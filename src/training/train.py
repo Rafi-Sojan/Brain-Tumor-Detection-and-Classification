@@ -18,8 +18,8 @@ from torch.utils.data import DataLoader
 from src.data.loader import FigshareMatDataset
 from src.data.preprocessing import PreprocessingConfig, preprocessing_contract
 from src.models.efficientnet import EfficientNetB0Classifier
+from src.torch_runtime import resolve_device
 from src.training.callbacks import EarlyStopping, ModelCheckpoint
-from src.torch_runtime import load_checkpoint, resolve_device
 from src.utils.reproducibility import seed_everything
 
 
