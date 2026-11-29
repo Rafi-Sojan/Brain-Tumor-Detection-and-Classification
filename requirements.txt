@@ -1,6 +1,7 @@
 # Small CPU-only runtime for the FastAPI inference service on Vercel and Docker.
---index-url https://download.pytorch.org/whl/cpu
---extra-index-url https://pypi.org/simple
+# uv searches extra indexes before the default index; keep PyTorch's CPU wheels first.
+--index-url https://pypi.org/simple
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 torch==2.14.0+cpu
 torchvision==0.29.0+cpu
