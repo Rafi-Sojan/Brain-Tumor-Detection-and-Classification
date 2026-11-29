@@ -19,6 +19,7 @@ from src.data.loader import FigshareMatDataset
 from src.data.preprocessing import PreprocessingConfig, preprocessing_contract
 from src.models.efficientnet import EfficientNetB0Classifier
 from src.training.callbacks import EarlyStopping, ModelCheckpoint
+from src.torch_runtime import load_checkpoint, resolve_device
 from src.utils.reproducibility import seed_everything
 
 
@@ -46,19 +47,6 @@ class TrainingConfig:
             raise ValueError("learning_rate must be positive and weight_decay non-negative")
         if self.num_workers < 0:
             raise ValueError("num_workers cannot be negative")
-
-
-def resolve_device(requested: str = "auto") -> torch.device:
-    """Resolve `auto`, CPU, or CUDA to an available PyTorch device."""
-
-    normalized = requested.lower()
-    if normalized == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if normalized == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("CUDA was requested but is not available")
-    if normalized not in {"cpu", "cuda"}:
-        raise ValueError("device must be 'auto', 'cpu', or 'cuda'")
-    return torch.device(normalized)
 
 
 def build_dataloaders(
@@ -228,21 +216,6 @@ def fit_model(
         if early_stopping.update(validation_metrics["loss"]):
             break
     return history
-
-
-def load_checkpoint(
-    model: nn.Module,
-    checkpoint_path: str | Path,
-    *,
-    device: torch.device | str = "cpu",
-) -> dict[str, Any]:
-    """Load model weights and return checkpoint metadata for evaluation."""
-
-    payload = torch.load(checkpoint_path, map_location=device)
-    if "model_state_dict" not in payload:
-        raise ValueError("Checkpoint does not contain model_state_dict")
-    model.load_state_dict(payload["model_state_dict"])
-    return payload
 
 
 def save_training_history(history: list[dict[str, float]], output_dir: str | Path) -> None:

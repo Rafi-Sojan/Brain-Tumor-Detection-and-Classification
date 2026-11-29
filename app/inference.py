@@ -16,7 +16,7 @@ from PIL import Image, UnidentifiedImageError
 from src.data.preprocessing import PreprocessingConfig, preprocess_image
 from src.explainability.gradcam import generate_gradcam, overlay_heatmap
 from src.models.efficientnet import EfficientNetB0Classifier
-from src.training.train import load_checkpoint, resolve_device
+from src.torch_runtime import load_checkpoint, resolve_device
 
 DISCLAIMER = (
     "Research prototype only. This output is not a medical diagnosis and must not "

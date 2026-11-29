@@ -12,7 +12,7 @@ The original research plan used TensorFlow/Keras terminology. This document reco
 | `tf.data` pipeline | `torch.utils.data.Dataset` and `DataLoader` |
 | Keras Grad-CAM graph | Forward/backward hooks on the final spatial feature layer |
 | `tf.config` GPU check | `torch.cuda.is_available()` and `torch.cuda.get_device_name(0)` |
-| TensorFlow/NumPy dependency pair | PyTorch/torchvision dependency pair in `requirements.txt` |
+| TensorFlow/NumPy dependency pair | PyTorch/torchvision runtime pair in `requirements.txt`; full local stack in `requirements-dev.txt` |
 
 ## Planned model
 
@@ -34,7 +34,7 @@ Use standard Windows CPython rather than the MSYS2 interpreter, because the stan
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu130
 python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 pytest -q

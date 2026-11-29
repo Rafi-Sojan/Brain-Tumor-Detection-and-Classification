@@ -2,9 +2,14 @@ data/
 models/*
 !models/best.pt
 results/
+docs/
+context/
+tests/
+.github/
 .git/
 .venv/
 .venv-win/
+requirements-dev.txt
 __pycache__/
 *.pyc
 .pytest_cache/

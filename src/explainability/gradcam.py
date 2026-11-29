@@ -8,20 +8,10 @@ from pathlib import Path
 from typing import Any, Self
 
 import numpy as np
-import pandas as pd
 import torch
 import torch.nn.functional as F
-from matplotlib import colormaps
 from PIL import Image
 from torch import nn
-from torch.utils.data import DataLoader
-
-from src.data.figshare import load_mat_record
-from src.data.loader import FigshareMatDataset
-from src.data.preprocessing import PreprocessingConfig, image_array_to_pil
-from src.models.efficientnet import EfficientNetB0Classifier
-from src.training.train import load_checkpoint, resolve_device
-
 
 class GradCAM:
     """Compute class-conditional Grad-CAM maps using PyTorch hooks."""
@@ -156,7 +146,16 @@ def overlay_heatmap(
         raise ValueError("heatmap must be a finite 2D array")
     values = np.clip(values, 0.0, 1.0)
     resized = Image.fromarray((values * 255).astype(np.uint8), mode="L").resize(image.size)
-    colors = (colormaps["jet"](np.asarray(resized) / 255.0)[..., :3] * 255).astype(np.uint8)
+    values_01 = np.asarray(resized, dtype=np.float32) / 255.0
+    colors = np.stack(
+        (
+            np.clip(1.5 - np.abs(4.0 * values_01 - 3.0), 0.0, 1.0),
+            np.clip(1.5 - np.abs(4.0 * values_01 - 2.0), 0.0, 1.0),
+            np.clip(1.5 - np.abs(4.0 * values_01 - 1.0), 0.0, 1.0),
+        ),
+        axis=-1,
+    )
+    colors = (colors * 255).astype(np.uint8)
     heatmap_image = Image.fromarray(colors, mode="RGB")
     return Image.blend(image.convert("RGB"), heatmap_image, alpha)
 
@@ -191,6 +190,15 @@ def _parse_cli() -> argparse.Namespace:
 
 def main() -> None:
     """Generate Grad-CAM overlays for the first test examples using a checkpoint."""
+
+    import pandas as pd
+    from torch.utils.data import DataLoader
+
+    from src.data.figshare import load_mat_record
+    from src.data.loader import FigshareMatDataset
+    from src.data.preprocessing import PreprocessingConfig, image_array_to_pil
+    from src.models.efficientnet import EfficientNetB0Classifier
+    from src.torch_runtime import load_checkpoint, resolve_device
 
     args = _parse_cli()
     if args.max_examples < 1:
