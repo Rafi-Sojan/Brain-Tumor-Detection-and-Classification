@@ -106,6 +106,7 @@ def create_app(engine: InferenceEngine | None = None) -> FastAPI:
                 predicted_class=prediction.predicted_class,
                 confidence=prediction.confidence,
                 probabilities=prediction.probabilities,
+                grayscale_image_base64=prediction.grayscale_image_base64,
                 gradcam_overlay_base64=prediction.gradcam_overlay_base64,
                 disclaimer=DISCLAIMER,
             )

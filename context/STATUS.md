@@ -1,6 +1,6 @@
 # Project Status
 
-**Status date:** 2026-11-21
+**Status date:** 2026-11-30
 
 ## Completed
 
@@ -13,8 +13,8 @@
 - EfficientNet-B0 model, checkpointed training, evaluation metrics, confusion-matrix plotting, and Grad-CAM utilities executed on real data.
 - Real checkpoint saved to `models/best.pt`.
 - Real training history/curves, test metrics/predictions/confusion matrix, and eight Grad-CAM overlays saved under `results/`.
-- End-to-end notebook `notebooks/milestones_a_to_d_reproducibility.ipynb` executed successfully through Milestone D.
-- Phase 2 FastAPI inference service, browser upload UI, health/readiness probes, and process-local monitoring counters implemented.
+- Five numbered notebooks for preprocessing, exploratory data analysis, validation, baseline training, and Grad-CAM executed with outputs stored in each file.
+- FastAPI inference service returns a grayscale scan and optional Grad-CAM overlay through the browser upload UI; health/readiness probes and process-local monitoring counters are implemented.
 - Dockerfile, compose configuration, and active Docker/model-validation GitHub workflows added.
 - Local validation tooling added for calibration, controlled corruptions, and future external manifests.
 - Formal function docstrings and project documentation completed.
@@ -37,7 +37,7 @@
 - Contrast-shift accuracy/macro-F1: 0.7808 / 0.7714.
 - Gaussian-noise accuracy/macro-F1: 0.3841 / 0.3208.
 
-The complete tables and commands are in `docs/phase1_results.md`.
+The complete results are in `docs/results.md`; architecture and interface flow are in `docs/architecture.md` and `docs/system_design.md`.
 
 The notebook rerun used the same seed, splits, model configuration, and CUDA device as the earlier baseline. GPU training can still show small run-to-run variation; the checkpoint and `results/` artifacts currently on disk correspond to the notebook rerun.
 

@@ -32,6 +32,7 @@ class Prediction:
     confidence: float
     probabilities: list[dict[str, float | str]]
     gradcam_overlay_base64: str | None
+    grayscale_image_base64: str | None = None
 
 
 class InferenceEngine:
@@ -110,6 +111,7 @@ class InferenceEngine:
             raise ValueError(f"Upload exceeds the {self.max_upload_bytes // (1024 * 1024)} MiB limit")
 
         original = self._decode_image(payload)
+        grayscale_base64 = self._encode_png(original.convert("L"))
         image_array = np.asarray(original)
         tensor = preprocess_image(image_array, config=self.preprocessing_config, train=False)
         inputs = tensor.unsqueeze(0).to(self.device)
@@ -131,6 +133,7 @@ class InferenceEngine:
                 {"class_name": name, "probability": float(probability)}
                 for name, probability in zip(self.class_names, probabilities, strict=True)
             ],
+            grayscale_image_base64=grayscale_base64,
             gradcam_overlay_base64=overlay_base64,
         )
 

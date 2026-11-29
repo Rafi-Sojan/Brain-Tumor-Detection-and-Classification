@@ -1,4 +1,4 @@
-# Phase 1 methodology
+# Methodology
 
 ## Problem definition
 
@@ -24,8 +24,8 @@ Training begins with a frozen backbone and an Adam optimizer for the head. Optio
 
 Evaluation computes accuracy, per-class precision/recall/F1, macro F1, a classification report, and a labeled confusion matrix. Grad-CAM attaches hooks to the model's final spatial feature layer, computes a class-conditional activation map, resizes it to input resolution, normalizes it, and can save an overlay for visual inspection.
 
-Grad-CAM is an explanation aid, not proof of tumor localization or clinical reliability.
+Grad-CAM is an explanation aid, not proof of tumor localization or clinical reliability. The browser inference interface returns both a grayscale version of the uploaded scan and an optional class-conditional Grad-CAM overlay.
 
 ## Evidence status
 
-The real baseline was executed on the verified release: 3,064 images from 233 patients were split without patient or exact-hash overlap, a 10-epoch CUDA training run produced a checkpoint, the latest notebook run achieved test accuracy 0.8017 with macro-F1 0.7898, and eight Grad-CAM overlays were generated. Full evidence is recorded in `docs/phase1_results.md` and the executable notebook `notebooks/milestones_a_to_d_reproducibility.ipynb`.
+The executed baseline uses the verified release: 3,064 images from 233 patients are split without patient or exact-hash overlap, a ten-epoch CUDA run produces a checkpoint, and the held-out report records accuracy 0.8017 with macro-F1 0.7898. The numbered notebooks provide separate executable records for preprocessing, exploratory analysis, validation, training, and Grad-CAM. See `docs/results.md` for measured values and artifact locations.

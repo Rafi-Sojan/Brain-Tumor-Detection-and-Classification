@@ -11,11 +11,13 @@
     button { background: #185adb; color: white; border: 0; border-radius: 8px; padding: .7rem 1rem; cursor: pointer; }
     button:disabled { opacity: .5; cursor: wait; }
     .warning { background: #fff5d6; border-left: 4px solid #d99a00; padding: .8rem; }
-    .result { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+    .result { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    .visual-panel { min-width: 0; }
     img { max-width: 100%; border-radius: 8px; background: #111; }
     table { width: 100%; border-collapse: collapse; }
     td, th { text-align: left; border-bottom: 1px solid #e6e9f0; padding: .45rem; }
-    @media (max-width: 700px) { .result { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) { .result { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .result { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -32,8 +34,9 @@
   <section id="result" class="card" hidden>
     <h2 id="prediction"></h2>
     <div class="result">
-      <div><h3>Class probabilities</h3><table><tbody id="probabilities"></tbody></table></div>
-      <div id="overlay-panel"><h3>Grad-CAM overlay</h3><img id="overlay" alt="Grad-CAM overlay"></div>
+      <div class="visual-panel"><h3>Class probabilities</h3><table><tbody id="probabilities"></tbody></table></div>
+      <div id="grayscale-panel" class="visual-panel"><h3>Grayscale scan</h3><img id="grayscale" alt="Uploaded MRI converted to grayscale"></div>
+      <div id="overlay-panel" class="visual-panel"><h3>Grad-CAM overlay</h3><img id="overlay" alt="Class-conditional Grad-CAM heatmap blended with the MRI scan"></div>
     </div>
     <p id="disclaimer" class="warning"></p>
   </section>
@@ -42,6 +45,7 @@
     const submit = document.querySelector('#submit');
     const message = document.querySelector('#message');
     const result = document.querySelector('#result');
+    const grayscalePanel = document.querySelector('#grayscale-panel');
     const overlayPanel = document.querySelector('#overlay-panel');
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -60,6 +64,10 @@
         document.querySelector('#prediction').textContent = `${payload.predicted_class} (${(payload.confidence * 100).toFixed(1)}% confidence)`;
         document.querySelector('#probabilities').innerHTML = payload.probabilities.map(item => `<tr><td>${item.class_name}</td><td>${(item.probability * 100).toFixed(2)}%</td></tr>`).join('');
         document.querySelector('#disclaimer').textContent = payload.disclaimer;
+        if (payload.grayscale_image_base64) {
+          document.querySelector('#grayscale').src = `data:image/png;base64,${payload.grayscale_image_base64}`;
+          grayscalePanel.hidden = false;
+        } else grayscalePanel.hidden = true;
         if (payload.gradcam_overlay_base64) {
           document.querySelector('#overlay').src = `data:image/png;base64,${payload.gradcam_overlay_base64}`;
           overlayPanel.hidden = false;

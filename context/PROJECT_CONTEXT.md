@@ -96,4 +96,4 @@ Any model artifact must be accompanied by the preprocessing settings and class m
 
 ## Current implementation boundary
 
-Milestones A through D are complete with real-data evidence: project configuration, Figshare parsing, manifest generation, leakage-safe splitting, preprocessing, EfficientNet-B0 modeling, checkpointed training, evaluation metrics, confusion-matrix plotting, and Grad-CAM. The executed baseline is documented in `docs/phase1_results.md` and reproduced in `notebooks/milestones_a_to_d_reproducibility.ipynb`. Phase 2 now includes a local FastAPI inference service, browser UI, Docker packaging, health/metrics endpoints, and calibration/robustness tooling; external validation and production deployment remain pending.
+The repository contains five executed notebooks covering preprocessing, exploratory data analysis, validation, baseline training, and Grad-CAM. Model and service design are documented in `docs/architecture.md` and `docs/system_design.md`; measured evidence is summarized in `docs/results.md`. The local FastAPI interface returns a grayscale scan and optional Grad-CAM overlay. External validation and production deployment remain pending.

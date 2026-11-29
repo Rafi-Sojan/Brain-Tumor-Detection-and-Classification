@@ -84,5 +84,5 @@ Run lint and synthetic tests in GitHub Actions on Python 3.11. Keep CI independe
 - [x] Training and evaluation commands work; real results are reported only after real runs.
 - [x] Grad-CAM is tested and real overlays are produced.
 - [x] Local unit tests and lint pass; remote CI confirmation remains pending.
-- [x] README and Phase 1 report document reproducibility and limitations.
+- [x] README and topic-based research documentation report reproducibility and limitations.
 - [ ] No dataset, secrets, or large model artifacts are committed.

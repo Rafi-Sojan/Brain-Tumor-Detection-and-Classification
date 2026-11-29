@@ -40,7 +40,7 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_
 pytest -q
 ```
 
-The real baseline completed on the verified dataset with a 10-epoch frozen-backbone run, held-out accuracy 0.8058, macro-F1 0.7931, and eight Grad-CAM overlays. See `docs/phase1_results.md` for the full command log and audit.
+The documented real baseline completed on the verified dataset with a 10-epoch frozen-backbone run, held-out accuracy 0.8017, macro-F1 0.7898, and eight Grad-CAM overlays. See `docs/results.md` for the measured values and audit.
 
 ## Training safeguards
 

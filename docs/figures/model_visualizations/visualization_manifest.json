@@ -1,0 +1,39 @@
+{
+  "device": "cuda",
+  "checkpoint": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\models\\best.pt",
+  "representatives": [
+    {
+      "class_index": 0,
+      "class_name": "Glioma",
+      "image_id": "2838",
+      "patient_id": "MR048621B",
+      "confidence": 0.9999061822891235
+    },
+    {
+      "class_index": 1,
+      "class_name": "Meningioma",
+      "image_id": "531",
+      "patient_id": "106534",
+      "confidence": 0.9707385301589966
+    },
+    {
+      "class_index": 2,
+      "class_name": "Pituitary",
+      "image_id": "1674",
+      "patient_id": "103046",
+      "confidence": 0.9981655478477478
+    }
+  ],
+  "generated": {
+    "input_preprocessing_views": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\docs\\figures\\model_visualizations\\input_preprocessing_views.png",
+    "learned_first_layer_filters": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\docs\\figures\\model_visualizations\\learned_first_layer_filters.png",
+    "gradcam_heatmaps": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\docs\\figures\\model_visualizations\\gradcam_heatmaps.png",
+    "gradcam_overlays": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\docs\\figures\\model_visualizations\\gradcam_overlays.png",
+    "gradcam_heatmaps_and_overlays": "D:\\AI PROJECTS\\C++\\Brain-Tumor-Detection-and-Classification\\docs\\figures\\model_visualizations\\gradcam_heatmaps_and_overlays.png"
+  },
+  "interpretation": {
+    "filter_figure": "First-layer convolutional weights from the frozen EfficientNet-B0 stem.",
+    "heatmaps": "Class-conditional Grad-CAM activation maps for correctly classified held-out examples.",
+    "overlays": "Grad-CAM maps blended with the corresponding MRI slice; not tumor ground-truth annotations."
+  }
+}

@@ -19,6 +19,7 @@ class PredictionResponse(BaseModel):
     predicted_class: str = Field(min_length=1)
     confidence: float = Field(ge=0.0, le=1.0)
     probabilities: list[ClassProbability]
+    grayscale_image_base64: str | None = None
     gradcam_overlay_base64: str | None = None
     disclaimer: str
 

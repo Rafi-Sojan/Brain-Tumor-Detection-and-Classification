@@ -4,9 +4,19 @@ An academic research prototype for three-class brain-tumor classification from c
 
 ## Current status
 
-Phase 1 implementation and the real-data baseline are complete through Milestone D. The latest executed notebook run produced a patient-disjoint test accuracy of 0.8017 and macro-F1 of 0.7898. See [the Phase 1 results](docs/phase1_results.md) for the executed commands, audit, metrics, and artifact locations.
+The project includes a patient-disjoint real-data baseline with held-out accuracy of 0.8017 and macro-F1 of 0.7898. Dataset details, evaluation measures, and limitations are documented in [research results](docs/results.md).
 
-The end-to-end reproducibility notebook is [notebooks/milestones_a_to_d_reproducibility.ipynb](notebooks/milestones_a_to_d_reproducibility.ipynb). It documents and verifies Milestones A–D using the downloaded dataset, saved split manifests, the real checkpoint, evaluation outputs, and Grad-CAM overlays.
+The analysis is divided into five numbered notebooks, in run order:
+
+1. [Preprocessing](notebooks/01_preprocessing.ipynb)
+2. [Exploratory data analysis](notebooks/02_exploratory_data_analysis.ipynb)
+3. [Validation](notebooks/03_validation.ipynb)
+4. [Baseline model training](notebooks/04_baseline_model_training.ipynb)
+5. [Grad-CAM analysis](notebooks/05_gradcam_analysis.ipynb)
+
+Run them from the repository root in this order. The Grad-CAM notebook uses the fresh checkpoint written by the baseline-training notebook. The executed versions include saved cell outputs and plots.
+
+See [model architecture](docs/architecture.md), [system design](docs/system_design.md), and [methodology](docs/methodology.md). Generated plots, grayscale scans, filters, diagrams, and Grad-CAM images are saved beneath `results/`.
 
 ## Setup
 
@@ -68,9 +78,9 @@ python -m src.explainability.gradcam --data-dir data/raw/extracted --test-manife
 
 The executed real-data artifacts are ignored by Git and remain local: `models/best.pt`, `results/training/`, `results/evaluation/`, and `results/gradcam/`.
 
-## Phase 2 local inference
+## Run local inference
 
-The FastAPI research service loads `models/best.pt` lazily, accepts PNG/JPEG/TIFF-compatible image uploads, returns class probabilities, and can return a Grad-CAM overlay. It exposes `/healthz`, `/readyz`, `/metrics`, and `/predict`, plus a browser page at `/`.
+The FastAPI research service loads `models/best.pt` lazily, accepts PNG/JPEG/TIFF-compatible image uploads, returns class probabilities and a grayscale image, and can return a Grad-CAM overlay. It exposes `/healthz`, `/readyz`, `/metrics`, and `/predict`, plus a browser page at `/`.
 
 Run it locally from the project root:
 
