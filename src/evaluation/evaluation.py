@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 from src.data.loader import FigshareMatDataset
 from src.data.preprocessing import PreprocessingConfig
 from src.models.efficientnet import EfficientNetB0Classifier
-from src.training.train import load_checkpoint, resolve_device
+from src.torch_runtime import load_checkpoint, resolve_device
 
 from .confusion_matrix import plot_confusion_matrix
 from .metrics import compute_classification_metrics, save_metrics

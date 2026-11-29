@@ -21,7 +21,7 @@ from src.data.preprocessing import (
     preprocess_image,
 )
 from src.models.efficientnet import EfficientNetB0Classifier
-from src.training.train import load_checkpoint, resolve_device
+from src.torch_runtime import load_checkpoint, resolve_device
 
 from .evaluation import evaluate_model
 
