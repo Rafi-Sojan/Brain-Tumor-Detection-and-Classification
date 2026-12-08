@@ -91,6 +91,20 @@ mlruns/
 wandb/
 *.log
 
+# Local visualization scratch data and deployment build output
+/.chart-data-*/
+.vercel/
+.netlify/
+
+# Generated paper and presentation deliverables
+/docs/presentations/
+/docs/ieee_conference_submission/
+/docs/*research_paper*.docx
+/docs/Brain_Tumor_Detection_and_Classification*.docx
+/docs/*research_paper*.pdf
+/docs/Brain_Tumor_Detection_and_Classification*.pdf
+/docs/brain_tumor_ieee_overleaf.zip
+
 # Python test and lint caches
 .pytest_cache/
 .pytest-tmp/

@@ -1,0 +1,209 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Brain Tumor Detection and Classification}
+
+\author{
+\IEEEauthorblockN{Rafi Sojan S}
+\IEEEauthorblockA{Department of Artificial Intelligence\\
+and Machine Learning\\
+RV College of Engineering\\
+Bengaluru, India}
+\and
+\IEEEauthorblockN{Monica K}
+\IEEEauthorblockA{Department of Artificial Intelligence\\
+and Machine Learning\\
+RV College of Engineering\\
+Bengaluru, India}
+\and
+\IEEEauthorblockN{Piyush D}
+\IEEEauthorblockA{Department of Artificial Intelligence\\
+and Machine Learning\\
+RV College of Engineering\\
+Bengaluru, India}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a reproducible PyTorch workflow for classifying contrast-enhanced T1-weighted magnetic resonance imaging slices into glioma, meningioma, and pituitary tumor classes. The workflow audits the public Figshare dataset, records patient and image provenance, creates patient-disjoint training, validation, and test partitions, and applies a consistent grayscale-to-RGB preprocessing pipeline. An ImageNet-initialized EfficientNet-B0 model is trained with a frozen feature extractor and a three-class prediction head. On 479 held-out slices from 35 patients, the recorded run obtains 80.17 percent accuracy and a macro-F1 score of 0.7898. The evaluation also includes class-level measures, calibration statistics, controlled image-corruption tests, and Grad-CAM visualizations. A FastAPI research prototype exposes predictions and optional visual explanations through a browser interface. The reported results are slice-level measurements from one dataset and do not establish clinical validity or generalization to other institutions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+brain tumor classification, magnetic resonance imaging, EfficientNet-B0, Grad-CAM, calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+Brain tumors vary in appearance with tissue type, anatomical location, acquisition settings, and contrast enhancement. Deep learning can support automated image analysis, but the reliability of reported performance depends on data provenance, partition design, preprocessing consistency, and evaluation on data that were not used for model selection \cite{cheng2015,cheng2017,litjens2017}. In slice-based MRI datasets, several images may belong to the same patient. If slices from one patient are distributed across training and test sets, a model may learn patient- or acquisition-specific characteristics, leading to an optimistic estimate of generalization.
+
+This work develops a reproducible three-class classification workflow using the public contrast-enhanced MRI dataset introduced by Cheng \emph{et al.} The study groups records by patient before assigning data partitions, applies a documented image-processing contract, and evaluates an EfficientNet-B0 transfer-learning baseline. The contribution is an auditable implementation and evaluation package that combines dataset integrity checks, patient-disjoint testing, class-level analysis, calibration and corruption measurements, and Grad-CAM visualizations. The system is presented as a research prototype; it is not intended to provide a medical diagnosis.
+
+\section{Related Work}
+Public brain MRI resources have enabled comparative work in classification, segmentation, and radiomic analysis. The BRATS benchmark established a widely used setting for multimodal tumor segmentation, while curated glioma MRI collections have added expert segmentation and radiomic annotations \cite{menze2015,bakas2017}. Convolutional models have been applied to MRI tumor segmentation, and broader reviews describe the growth of deep learning across medical image analysis \cite{pereira2016,litjens2017}. These studies motivate explicit reporting of data and evaluation protocols in addition to model architecture.
+
+EfficientNet uses coordinated scaling of network depth, width, and input resolution to construct compact image classifiers \cite{tan2019}. Residual networks provide another influential approach to training deep convolutional models \cite{he2016}. PyTorch supplies the execution and optimization framework used in this implementation \cite{paszke2019}. Training-only image augmentation can improve robustness, but transformations must preserve medically meaningful orientation and anatomy \cite{shorten2019}; accordingly, the present pipeline uses only a small rotation and does not apply horizontal reflection.
+
+Grad-CAM produces class-conditioned localization maps from gradients in a convolutional feature layer \cite{selvaraju2017}. Such maps are qualitative and should not be interpreted as tumor segmentations or causal explanations. Saliency methods require sanity checks because visually plausible maps may not faithfully reflect learned model behavior \cite{adebayo2018}. Probability reliability is assessed with calibration measures, which are important because neural network confidence can be miscalibrated \cite{guo2017}. Local explanation methods such as LIME offer a complementary perspective \cite{ribeiro2016}, while cross-dataset medical imaging studies illustrate why external evaluation is needed before claiming broader generalization \cite{zech2018}.
+
+\section{Dataset and Methodology}
+\subsection{Dataset and Label Contract}
+The study uses version 5 of the Jun Cheng contrast-enhanced MRI dataset hosted on Figshare \cite{cheng2017}. The audited release contains 3,064 image records from 233 patients: 1,426 glioma, 708 meningioma, and 930 pituitary tumor slices. The source labels are explicitly mapped as 1 for meningioma, 2 for glioma, and 3 for pituitary tumor. The ingestion manifest records image and patient identifiers, source and mapped labels, image dimensions, channel count, mask and border availability, source path, and a SHA-256 image hash. No duplicate image hashes were observed in the audited release.
+
+\begin{table}[!t]
+\caption{AUDITED DATASET SUMMARY}
+\label{tab:dataset}
+\centering
+\footnotesize
+\begin{tabular}{lr}
+\hline
+\textbf{Property} & \textbf{Value} \\
+\hline
+Image records & 3,064 \\
+Patients & 233 \\
+Glioma slices & 1,426 \\
+Meningioma slices & 708 \\
+Pituitary tumor slices & 930 \\
+Image dimensions & $256\times256$ or $512\times512$ \\
+Duplicate image hashes & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Patient-Disjoint Partitioning}
+Patients, rather than individual slices, are assigned to the training, validation, and test partitions. The target proportions are 70\%, 15\%, and 15\%, respectively, with random seed 42 and patient-level stratification where feasible. The resulting partitions contain 2,134 training images from 163 patients, 451 validation images from 35 patients, and 479 test images from 35 patients. Automated audits confirmed no patient-identifier or exact-image-hash overlap between partitions. The test partition is reserved for final reporting.
+
+\subsection{Preprocessing and Augmentation}
+Input MRI arrays are converted to RGB, min-max scaled per image when their source representation is not unsigned 8-bit data, and resized to $224\times224$ pixels. The resulting tensors are normalized with ImageNet channel means $(0.485, 0.456, 0.406)$ and standard deviations $(0.229, 0.224, 0.225)$. Training data receive random rotations limited to five degrees. Horizontal flipping is disabled because reflection may change anatomically relevant orientation. Validation, test, inference, and Grad-CAM use the same deterministic preprocessing path. Representative input stages are shown in Fig.~\ref{fig:preprocessing}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{preprocessing_pipeline.png}
+\caption{Grayscale MRI, intensity-scaled image, and $224\times224$ model input for representative classes.}
+\label{fig:preprocessing}
+\end{figure}
+
+\subsection{Classifier and Training}
+The classifier uses torchvision EfficientNet-B0 initialized with ImageNet weights \cite{tan2019}. The original classification head is replaced by a 256-unit fully connected layer, ReLU activation, dropout with probability 0.5, and a three-logit output layer. The feature-extraction backbone is frozen for the reported baseline. Training uses cross-entropy loss, Adam with learning rate $10^{-4}$ and weight decay $10^{-4}$, batch size 16, ten epochs, and seed 42. Model selection is based on validation performance. The implementation uses PyTorch for model execution and accelerator support \cite{paszke2019}. The training curves and representative learned stem filters are presented in Figs.~\ref{fig:training} and~\ref{fig:filters}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{training_curves.png}
+\caption{Training and validation loss and accuracy for the recorded ten-epoch run.}
+\label{fig:training}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{efficientnet_b0_stem_filters.png}
+\caption{Representative learned convolutional filters from the frozen EfficientNet-B0 stem.}
+\label{fig:filters}
+\end{figure}
+
+\section{System Design and Prototype}
+The system has an offline model-development path and a separate research-inference path, as summarized in Fig.~\ref{fig:architecture}. Offline processing audits the dataset, forms patient-disjoint partitions, applies shared preprocessing, trains the classifier, and generates evaluation and explanation artifacts. During inference, a browser upload is validated by a local FastAPI service, passed through the same preprocessing contract, and evaluated by the saved checkpoint. The interface returns the predicted class and class probabilities and can display a grayscale copy of the input with an optional Grad-CAM overlay.
+
+The service exposes prediction, health, readiness, and process-local metrics endpoints. The model checkpoint is loaded on demand and is kept outside the container image in the documented deployment configuration. The prototype is an engineering demonstration: it does not provide authentication, clinical workflow integration, prospective monitoring, or evidence of safety for clinical use.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{system_design.png}
+\caption{System design showing the offline training and evaluation pipeline and the browser-to-model research inference workflow.}
+\label{fig:architecture}
+\end{figure*}
+
+\section{Experimental Design}
+The held-out report includes accuracy, per-class precision, recall and F1, macro-F1, and a confusion matrix. Macro-F1 complements accuracy because the class counts are unequal. Calibration is summarized with expected calibration error (ECE), multiclass Brier score, and negative log-likelihood; no temperature parameter is fitted to the test probabilities. Robustness is probed by deterministic brightness, contrast, and Gaussian-noise perturbations at severity 1, applied to the same held-out test manifest. These perturbations are controlled stress tests and do not substitute for independent external validation.
+
+Grad-CAM is computed from the final spatial feature layer for selected held-out images. The resulting maps indicate image regions that influence a class logit, but do not establish tumor boundaries, causal reasoning, or clinical localization \cite{selvaraju2017}. Explanation methods are treated as qualitative analysis because saliency outputs may fail model-dependence sanity checks \cite{adebayo2018}. External validation is particularly important for medical imaging systems, where performance can vary across institutions and acquisition settings \cite{zech2018}.
+
+\section{Results and Analysis}
+\subsection{Held-Out Classification Performance}
+The best validation accuracy was 0.8891 at epoch 10, with validation loss 0.2826. On the reserved test partition of 479 slices, the model achieved 0.8017 accuracy and 0.7898 macro-F1. Table~\ref{tab:class_metrics} shows class-level results. Glioma and pituitary tumor had F1 scores of 0.8374 and 0.8433, respectively; meningioma had the lowest F1 score at 0.6888. The validation-to-test difference indicates that variation between patient groups remains relevant even within this single dataset. Figure~\ref{fig:training} shows the recorded training and validation curves.
+
+\begin{table}[!t]
+\caption{HELD-OUT CLASSIFICATION PERFORMANCE}
+\label{tab:class_metrics}
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Class} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{N} \\
+\hline
+Glioma & 0.8069 & 0.8704 & 0.8374 & 216 \\
+Meningioma & 0.6975 & 0.6803 & 0.6888 & 122 \\
+Pituitary & 0.8898 & 0.8014 & 0.8433 & 141 \\
+Macro average & 0.7980 & 0.7840 & 0.7898 & 479 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Error, Calibration, and Robustness Analysis}
+The confusion matrix in Fig.~\ref{fig:confusion} shows that meningioma is most often confused with glioma, with 27 meningioma slices assigned to glioma. This is consistent with the lower meningioma recall and indicates that class-specific error analysis is needed. The calibration and perturbation results are summarized in Table~\ref{tab:robustness}. Brightness and contrast shifts produce moderate performance reductions, whereas the tested Gaussian noise causes a substantial decrease to 0.3841 accuracy and 0.3208 macro-F1. The ECE is 0.0423; this is an initial descriptive measure on the same held-out source distribution, not a clinical calibration study. Reliability and corruption plots are provided in Fig.~\ref{fig:reliability_robustness}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{confusion_and_class_metrics.png}
+\caption{Held-out confusion matrix and class-level performance summary.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\columnwidth]{reliability_and_robustness_single_column.png}
+\caption{Reliability and controlled-corruption analysis on the held-out test set.}
+\label{fig:reliability_robustness}
+\end{figure}
+
+\begin{table}[!t]
+\caption{CALIBRATION AND CONTROLLED ROBUSTNESS RESULTS}
+\label{tab:robustness}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\hline
+\textbf{Condition} & \textbf{Accuracy} & \textbf{Macro-F1} \\
+\hline
+Clean test set & 0.8017 & 0.7898 \\
+Brightness shift & 0.7683 & 0.7664 \\
+Contrast shift & 0.7808 & 0.7714 \\
+Gaussian noise & 0.3841 & 0.3208 \\
+\hline
+ECE & 0.0423 & -- \\
+Brier score & 0.2537 & -- \\
+Negative log-likelihood & 0.4304 & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing and Visual Explanations}
+Figure~\ref{fig:preprocessing} documents the grayscale input, intensity-scaled representation, and resized model input. The learned first-layer filters in Fig.~\ref{fig:filters} are shown as parameter visualizations and are not interpreted as independent clinical features. Grad-CAM examples in Fig.~\ref{fig:gradcam} illustrate class-conditioned model sensitivity for representative held-out images. The maps vary by image and may include non-tumor structures; they should therefore be read as model-debugging aids rather than lesion annotations or evidence of correct localization.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{gradcam_analysis_panel.png}
+\caption{Held-out grayscale MRI slices, Grad-CAM heat maps, and overlays for representative predicted classes. The maps are qualitative model-sensitivity visualizations, not tumor ground-truth masks.}
+\label{fig:gradcam}
+\end{figure}
+
+\FloatBarrier
+\section{Limitations and Future Work}
+The evaluation is slice-level, although patients are kept together when the partitions are formed. The current report does not define a patient-level prediction or confidence-aggregation rule. All images come from one public dataset, so scanner, protocol, demographic, and label effects may remain. No independent cohort was available for this study, and no external performance claim is made. Future work should include external patient-level validation, multi-seed confidence intervals, selective backbone fine-tuning, class-aware training objectives, and calibration fitted only on validation data. Explanation sanity checks and clinician-centered assessment would also be needed before any clinical evaluation.
+
+\section{Conclusion}
+This study documents a reproducible PyTorch baseline for three-class classification of contrast-enhanced brain MRI slices. The workflow emphasizes image provenance, patient-disjoint partitions, consistent preprocessing, held-out metrics, calibration and corruption checks, and qualitative Grad-CAM review. The recorded model achieves 80.17\% test accuracy and 0.7898 macro-F1, with weaker meningioma performance and marked sensitivity to the tested Gaussian noise. These results support further research and engineering refinement; they do not establish clinical validity or performance on data from other sources.
+
+\bibliographystyle{IEEEtran}
+\bibliography{brain_tumor_references}
+
+\end{document}
